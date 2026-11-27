@@ -21,6 +21,14 @@ from app.services.deduplication_service import DeduplicationService
 from app.services.prospect_enrichment_service import ProspectEnrichmentService
 from app.services.response_builder import ProspectResponseBuilder
 
+from app.website_schemas import (
+    WebsiteAnalysisRequest,
+    WebsiteAnalysisResponse,
+)
+from app.services.analysis_service import (
+    AnalysisService,
+    WebsiteAnalysisError,
+)
 
 # ============================================================
 # LOGGING CONFIGURATION
@@ -668,3 +676,54 @@ def prospect_discovery(
                 "Please try again later."
             ),
         )
+
+# ============================================================
+# WEBSITE LINK ANALYSIS ENDPOINT
+# ============================================================
+
+@app.post(
+    "/link-analysis",
+    response_model=WebsiteAnalysisResponse,
+    tags=["Website Link Analysis"],
+    summary="Analyze a business website using AI",
+)
+async def analyze_website(
+    request: WebsiteAnalysisRequest,
+):
+    try:
+        logger.info(
+            "Website analysis started."
+        )
+
+        service = AnalysisService()
+
+        result = await service.analyze(request.url)
+
+        logger.info(
+            "Website analysis completed."
+        )
+
+        return result
+
+    except WebsiteAnalysisError as exc:
+
+        logger.warning(
+            "Website analysis could not be completed: %s",
+            str(exc),
+        )
+
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc),
+        ) from exc
+
+    except Exception as exc:
+
+        logger.exception(
+            "Unexpected website analysis failure."
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Website analysis failed. Please try again later.",
+        ) from exc
