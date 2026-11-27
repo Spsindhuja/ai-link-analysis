@@ -1,0 +1,24 @@
+```text
+# Core API
+fastapi==0.165.0
+uvicorn==0.54.0
+
+# Data validation and configuration
+pydantic==2.14.4
+pydantic-settings==2.16.3
+python-dotenv==1.2.4
+
+# AI and LLM integrations
+google-genai==3.6.1
+tavily-python==0.8.5
+
+# HTTP and web extraction
+httpx==0.29.0
+requests==2.34.2
+beautifulsoup4==4.15.0
+
+# Testing
+pytest==9.2.0
+pytest-asyncio==1.5.0
+respx==0.23.1
+```
